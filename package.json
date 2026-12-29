@@ -1,0 +1,13 @@
+{
+  "name": "fire-robot-simulation",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node tests/run.mjs",
+    "firmware": "node firmware/build.mjs"
+  },
+  "dependencies": { "avr8js": "0.21.2", "three": "0.180.0" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}

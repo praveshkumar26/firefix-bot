@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10171b">
+  <title>Fire Robot · 3D Simulation</title>
+  <style>
+    :root{color-scheme:dark;--bg:#10171b;--panel:#182228;--border:#304047;--text:#edf4f1;--muted:#a5b6ba;--mint:#99e1cd;--ember:#ffad72;font-family:Inter,Segoe UI,system-ui,sans-serif}
+    *{box-sizing:border-box}
+    body{margin:0;color:var(--text);background:radial-gradient(ellipse at 5% -25%,#23434a 0,transparent 48%),var(--bg);min-height:100dvh}
+    main{max-width:1510px;margin:auto;padding:27px 30px 19px}
+    header{display:flex;align-items:flex-end;justify-content:space-between;gap:22px;margin:0 0 20px}
+    .project{display:flex;gap:15px;align-items:center}
+    .project-icon{width:44px;height:44px;display:grid;place-items:center;background:#263b3e;border:1px solid #41605d;border-radius:12px;flex:none}
+    .project-icon::before{width:17px;height:17px;content:"";background:#a5ead3;clip-path:polygon(50% 0%,63% 34%,99% 50%,63% 64%,50% 100%,37% 64%,0 50%,37% 34%)}
+    h1{font-size:clamp(24px,3.2vw,37px);font-weight:650;letter-spacing:-.055em;line-height:1.02;margin:0 0 7px}
+    p{margin:0;font-size:13px;color:var(--muted);line-height:1.45}
+    .tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+    button,select{font:inherit;font-size:13px;font-weight:600;color:var(--text);border:1px solid #42555c;border-radius:8px;background:#203037;padding:9px 12px;min-height:38px;cursor:pointer;white-space:nowrap}
+    button:hover,select:hover{border-color:#9bc9c3;background:#2b4046}
+    button:disabled{opacity:.48;cursor:default}
+    button:focus-visible,select:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+    #play{background:#a4e7d1;border-color:#a4e7d1;color:#102e28;min-width:127px}
+    #play:hover{background:#bdf5e2}
+    select{padding-right:8px}
+    .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(248px,286px);gap:14px}
+    .viewport,.telemetry{min-width:0;border:1px solid var(--border);border-radius:15px;overflow:hidden}
+    .viewport{background:#11191d;display:flex;flex-direction:column}
+    .arena-bar{padding:11px 13px 11px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--border);background:#1a252b}
+    .arena-label{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .arena-label strong{font-size:14px;font-weight:640}
+    #running{font-size:11px;font-weight:650;border:1px solid #4c6065;padding:3px 7px;border-radius:5px;color:#b4c1c5}
+    #running[data-live=true]{color:var(--mint);border-color:#4c8172;background:#24433b}
+    .view-tools{display:flex;gap:6px}
+    .view-tools button{padding:6px 9px;min-height:32px}
+    #follow[aria-pressed=true]{color:var(--mint);border-color:#629889}
+    #stage{position:relative;height:clamp(390px,61vh,670px);overflow:hidden;flex:1 0 auto;min-height:390px}
+    #stage canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+    #stage canvas:active{cursor:grabbing}
+    .view-hint{position:absolute;bottom:11px;right:14px;pointer-events:none;font-size:11px;color:#b0bcc1;text-shadow:0 1px 3px #0a1319}
+    .seed{font-variant-numeric:tabular-nums;font-size:11px;color:#b0bcc1;white-space:nowrap}
+    .telemetry{background:#172126;display:flex;flex-direction:column}
+    .section{padding:14px 15px;border-bottom:1px solid #2e3e44}
+    .section:last-child{border-bottom:0}
+    .section h2{font-size:13px;font-weight:650;margin:0 0 9px;color:#e3eeeb}
+    .section-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+    .section-head h2{margin:0}
+    #runtime{font-variant-numeric:tabular-nums;color:#b7c7c9;font-size:12px}
+    #state{font-size:19px;letter-spacing:-.04em;font-weight:650;margin:7px 0 0;color:var(--mint)}
+    #state[data-fan=true]{color:var(--ember)}
+    #fire-count{font-weight:650;color:var(--ember);font-variant-numeric:tabular-nums;font-size:13px}
+    .track{height:5px;background:#2e3c40;border-radius:6px;overflow:hidden}
+    .track span{display:block;height:100%;width:0;background:var(--mint);border-radius:6px;transition:width .13s linear}
+    .track.fire{margin-top:10px}
+    .track.fire span{background:var(--ember)}
+    .meter{display:grid;grid-template-columns:43px 1fr 34px;align-items:center;gap:9px;margin:9px 0;font-size:12px;color:#bdcccf}
+    .meter output{text-align:right;color:#edf3f2;font:12px ui-monospace,Consolas,monospace}
+    dl{display:grid;grid-template-columns:1fr auto;gap:8px 6px;font-size:12px;margin:0}
+    dt{color:#aebec1}
+    dd{margin:0;font-variant-numeric:tabular-nums;text-align:right}
+    #fan[data-active=true]{color:var(--mint);font-weight:650}
+    #events{padding:0;list-style:none;margin:0;max-height:126px;overflow:auto}
+    #events li{font-size:12px;line-height:1.7;color:#b8c7c9}
+    footer{display:flex;gap:16px;justify-content:space-between;margin-top:12px}
+    footer p{font-size:11px}
+    #failure{padding:25px;line-height:1.6;color:#ffd6b5}
+    [hidden]{display:none!important}
+    @media(max-width:830px){main{padding:18px 15px}header{align-items:flex-start;flex-direction:column;gap:14px}.layout{grid-template-columns:minmax(0,1fr) 220px}.section{padding:11px}.seed{display:none}}
+    @media(max-width:620px){.layout{grid-template-columns:1fr}#stage{min-height:360px;height:52vh}.telemetry{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.section:nth-child(odd){border-right:1px solid #2e3e44}.section:last-child{grid-column:span 2;border-right:0}footer{flex-direction:column;gap:5px}.project-icon{display:none}}
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="project">
+        <span class="project-icon" aria-hidden="true"></span>
+        <div><h1>Fire robot simulation</h1><p>Arduino Uno firmware with direct IR steering.</p></div>
+      </div>
+      <div class="tools" aria-label="Simulation controls">
+        <select id="scenario" aria-label="Arena scenario"><option value="empty" selected>No candles</option><option value="candles">Six candles</option></select>
+        <button id="play" type="button">Start simulation</button>
+        <button id="reset" type="button">Reset</button>
+        <button id="shuffle" type="button" disabled>Randomize fires</button>
+        <select id="speed" aria-label="Simulation speed"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select>
+      </div>
+    </header>
+    <div class="layout">
+      <section class="viewport" aria-label="Interactive 3D view">
+        <div class="arena-bar">
+          <div class="arena-label"><strong>Test arena</strong><span id="running" data-live="false">Ready</span><span class="seed">Layout <span id="seed">314159</span></span></div>
+          <div class="view-tools"><button id="follow" type="button" aria-pressed="false">Follow robot</button><button id="view" type="button">Top view</button></div>
+        </div>
+        <div id="stage"><p id="failure" hidden></p><span class="view-hint">Drag to orbit · Scroll to zoom</span></div>
+      </section>
+      <aside class="telemetry" aria-label="Arduino telemetry">
+        <section class="section">
+          <div class="section-head"><h2>Robot state</h2><time id="runtime">0.0 s</time></div>
+          <div id="state">Ready to scan</div>
+        </section>
+        <section class="section">
+          <div class="section-head"><h2>Fires extinguished</h2><output id="fire-count">0 of 6</output></div>
+          <div class="track fire"><span id="fire-progress"></span></div>
+        </section>
+        <section class="section">
+          <h2>IR sensors</h2>
+          <div class="meter"><span>Left</span><div class="track"><span id="left-bar"></span></div><output id="left-ir">0</output></div>
+          <div class="meter"><span>Center</span><div class="track"><span id="center-bar"></span></div><output id="center-ir">0</output></div>
+          <div class="meter"><span>Right</span><div class="track"><span id="right-bar"></span></div><output id="right-ir">0</output></div>
+        </section>
+        <section class="section">
+          <h2>Distance and outputs</h2>
+          <dl><dt>Last ultrasonic echo</dt><dd id="distance">—</dd><dt>Echo surface</dt><dd id="echo-target">—</dd><dt>Left wheel</dt><dd id="left-wheel">Stopped</dd><dt>Right wheel</dt><dd id="right-wheel">Stopped</dd><dt>Fan</dt><dd id="fan">Off</dd></dl>
+        </section>
+        <section class="section"><h2>Run log</h2><ul id="events"><li>No fires extinguished yet.</li></ul></section>
+      </aside>
+    </div>
+    <footer><p>The AVR emulator runs the Arduino sketch. Live sensor readings drive each run. The fire and airflow are simulated.</p><p>ATmega328P · 16 MHz</p></footer>
+  </main>
+  <script>
+    window.addEventListener('error', () => {
+      const failure = document.getElementById('failure');
+      failure.hidden = false;
+      failure.textContent = 'The 3D view could not start. Open this file in a browser with WebGL 2 enabled.';
+    }, { once: true });
+  </script>
+  <!--SIMULATION_SCRIPT-->
+</body>
+</html>
